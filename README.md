@@ -469,7 +469,7 @@ For substantial changes, describe the problem, proposed solution, trade-offs, an
 
 ## License
 
-No license information was included in the supplied project material. Add a `LICENSE` file and update this section before presenting the repository as open source. Until then, do not assume that the code is available for unrestricted reuse.
+IMSA is released under the [MIT License](LICENSE). Copyright (c) 2026 MUSA.
 
 ---
 

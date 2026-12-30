@@ -2,260 +2,476 @@
 
 **Remember Everything. Connect Anything. Invent Beyond.**
 
-IMSA is a local-first innovation headquarters: a permanent vault for ideas, a
-project archive, a knowledge-ingestion engine, a brainstorming laboratory, a
-retrieval intelligence that never invents memory, an execution tracker, and a
-spatial 3D universe where every record is a node and every line is a real
-stored relationship.
+IMSA is a local-first innovation workspace for capturing ideas, organizing projects, importing knowledge, exploring connections, and tracking execution. Its spatial universe represents stored records as nodes and their saved relationships as connections.
 
-![Stack](https://img.shields.io/badge/React-TypeScript-8ab4ff) ![Three.js](https://img.shields.io/badge/Three.js-WebGL-f2c879) ![Tailwind](https://img.shields.io/badge/Tailwind-CSS-9fe8c1)
+The application is designed to work offline. Its deterministic retrieval engine remains the source of truth, while Google Gemini can optionally provide assisted analysis through a server-side API.
 
-## Run it
+> **Project status:** The README describes the V4 (4.1.0) feature set supplied with this project. Supabase synchronization is designed but is not currently connected to the application.
+
+---
+
+## Contents
+
+- [Highlights](#highlights)
+- [Technology stack](#technology-stack)
+- [Getting started](#getting-started)
+- [Available sections](#available-sections)
+- [Knowledge import](#knowledge-import)
+- [Offline and Gemini modes](#offline-and-gemini-modes)
+- [Data, storage, and migration](#data-storage-and-migration)
+- [Architecture](#architecture)
+- [Testing and quality checks](#testing-and-quality-checks)
+- [Deployment](#deployment)
+- [Security and privacy](#security-and-privacy)
+- [Known limitations](#known-limitations)
+- [Roadmap and implementation status](#roadmap-and-implementation-status)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Highlights
+
+- **Local-first by design:** Core functionality works without an account, cloud database, or AI API.
+- **Spatial knowledge graph:** Explore projects, ideas, technologies, and other records in an interactive Three.js universe.
+- **Universal project import:** Import supported documents and project archives in both Offline and Gemini modes.
+- **Evidence-based retrieval:** Find information from saved records, with links to supporting material and clear indications when evidence is missing.
+- **Project lifecycle tracking:** Manage work from initial capture through exploration, validation, building, testing, and completion.
+- **Version history and provenance:** Preserve original descriptions, edits, source documents, and record history.
+- **Optional Gemini assistance:** Use server-side Gemini analysis when configured and explicitly consented to.
+- **Portable backups:** Export and restore application data using JSON backups.
+
+---
+
+## Technology stack
+
+The supplied project documentation identifies the following technologies:
+
+| Technology | Role |
+|---|---|
+| React | Application interface |
+| TypeScript | Application logic and type safety |
+| Three.js | Interactive spatial universe |
+| Tailwind CSS | Styling and interface layout |
+| IndexedDB | Primary local persistence |
+| localStorage | Persistence fallback and legacy migration |
+| Vite | Development server and production build |
+| Vitest | Unit testing |
+| ESLint | Code-quality checks |
+| Vercel Functions | Server-side Gemini API endpoint |
+| Google Gemini | Optional AI-assisted analysis |
+| Supabase | Future synchronization infrastructure; not currently connected |
+
+---
+
+## Getting started
+
+### Prerequisites
+
+Install a current Node.js release and npm before proceeding.
+
+### 1. Install dependencies
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
 ```
 
-Production:
+### 2. Start the development server
 
 ```bash
-npm run build      # typechecks, then builds to dist/
-npm run preview    # serve the production build locally
+npm run dev
 ```
 
-The packaged ZIP also contains a prebuilt `dist/` — serve that folder with any
-static file server (for example `npx serve dist`) and open it in a browser.
-Opening `dist/index.html` via `file://` is not supported by the module loader.
+Open the local URL printed by Vite. The default address is:
 
-Quality gates:
+```text
+http://localhost:5173
+```
+
+The standard Vite development command runs the application with the offline intelligence engine. For local development of the Gemini serverless endpoint, use the Vercel development command described in [Gemini configuration](#gemini-configuration).
+
+### 3. Create a production build
 
 ```bash
-npm test           # Vitest unit tests
-npm run lint       # ESLint
-npm run typecheck  # tsc --noEmit
+npm run build
 ```
 
-## The nine sections
+The production output is written to `dist/`.
 
-1. **Overview** — headquarters stats, lifecycle distribution, next actions,
-   recently tended records.
-2. **Innovation Vault** — every idea, technology, experiment, decision,
-   research note and document. Original descriptions are preserved separately
-   from edits; every edit keeps a version snapshot and history entry.
-3. **Project Archive** — objective, problem, languages, frameworks, hardware,
-   dependencies, architecture, specifications, source links, attachments,
-   outcome, what worked/failed, lessons, future improvements and reusable
-   components. Example chips (IVRA, Gesture Mouse, Wild Escape, Jensen Hover)
-   only start blank entries for you to fill — IMSA never fabricates records.
-4. **Brainstorming Laboratory** — pan/zoom canvas, movable/branching cards,
-   visual connections, cluster labels, saved sessions with notes, convert
-   cards or whole sessions into permanent ideas, plus the Idea Collision
-   Engine (original concepts, reason, feasibility, challenges, suggested
-   experiments — always labelled *generated hypothesis, not verified*).
-5. **IMSA Intelligence** — deterministic structured/full-text retrieval over
-   your stored records: what you built, completed projects, technologies used,
-   recurring problems, unfinished work, shared components, improvement
-   candidates, combinations, unexplored ideas. Answers link to supporting
-   records and say so plainly when evidence is missing. Fully offline; the
-   retrieval layer is isolated so embeddings/optional AI can be added later.
-6. **Execution Tracker** — kanban across
-   `CAPTURED → EXPLORING → VALIDATED → BUILDING → TESTING → COMPLETED`
-   plus `PAUSED`/`ABANDONED`, drag-and-drop plus accessible status menus,
-   tasks, milestones, next-action tracking, progress, history/experiment log
-   and a project timeline. **Completed always requires your explicit
-   confirmation** — IMSA never marks work done on its own.
-7. **Spatial Universe** — the V1 Three.js universe, upgraded: distinct
-   shape + colour per record type (idea icosahedron, project cube, technology
-   octahedron, experiment tetrahedron, decision cone, research sphere,
-   document torus, discovery dodecahedron, question ring), orbit/pan/zoom,
-   select, double-click fly-to, connect mode with relationship labels,
-   filter by type/status/category/search, keyword constellations with halos,
-   and a list fallback when WebGL is unavailable. Lines are stored
-   relationships only — never decorative.
-8. **Knowledge Imports** — paste conversations/transcripts or import TXT,
-   Markdown, JSON, images/screenshots, PDF, DOCX and ZIP project archives.
-   Originals are preserved separately from extracted records; deterministic
-   local extraction classifies ideas, projects, technologies, decisions,
-   problems, solutions, experiments and outcomes, flags likely duplicates,
-   suggests relationships, and queues everything for your approval before it
-   becomes permanent. Provenance links every approved record back to its
-   source. Imported code/ZIP contents are **never executed**.
-9. **Settings and Backups** — portable JSON backup export/restore (records,
-   relationships, preserved sources, import queue, brainstorm sessions,
-   tasks, milestones, data-URL attachments), trash with restore/permanent
-   delete, sample-universe restore, clear-all with confirmation.
+### 4. Preview the production build
 
-Global search and quick capture are available everywhere
-(keyboard: `/` search, `N` quick capture, `C` laboratory, `Esc` close).
+```bash
+npm run preview
+```
 
-## Data, migration and persistence
+A packaged ZIP may also include a prebuilt `dist/` directory. Serve that directory using a static file server, for example:
 
-- **Local-first, offline-capable.** State lives in IndexedDB
-  (`imsa-v2`/`kv`) with a localStorage fallback. No account, no Supabase and
-  no AI API are required.
-- **V1 migration is lossless.** A V1 universe in localStorage
-  (`imsa.universe.v1`) migrates automatically: IDs, bodies (kept as the
-  preserved original description), tags, intensity, dates, kinds and links
-  are carried over. The V1 copy is left untouched as a rollback.
-- **Validation + corruption recovery.** State is validated on load and save;
-  broken records/links are dropped rather than crashing, unconfirmed
-  "completed" records are downgraded, and corrupt payloads are quarantined
-  under `imsa.v2.corrupt.<timestamp>` with a visible recovery message.
-- **Safe deletion.** Deletes go to trash first; restore or delete forever
-  from Settings and Backups.
-- **Idea → project conversion** preserves identity, original description and
-  full history.
+```bash
+npx serve dist
+```
 
-## Import format limits (honest)
+Do not open `dist/index.html` directly with a `file://` URL. The application's module loader requires a server.
 
-Extraction is deterministic and local — no OCR, no ML, no network:
+---
 
-- **TXT / Markdown / pasted conversations** — full text extraction and
-  classification. Conversations with speaker turns are segmented by turn;
-  text without turns falls back to document segmentation.
-- **JSON** — record-like arrays/objects are mapped to candidates; IMSA
-  backups restore exactly via Settings and Backups instead.
-- **Images/screenshots** — preserved as source/attachment (data URL up to
-  3 MB). No OCR is performed or claimed.
-- **PDF** — best-effort extraction of embedded text (FlateDecode streams,
-  `Tj`/`TJ` operators). Scanned/image PDFs and exotic encodings will be
-  labelled `partial` or `preserved-only` rather than pretending.
-- **DOCX** — text is read from `word/document.xml` inside the ZIP container
-  (stored + deflate entries). Formatting, images and tracked changes are not
-  reconstructed.
-- **ZIP** — entries are listed and text-like entries extracted within size
-  and entry-count caps, with path-traversal protection. Nothing is executed.
-- Files over 25 MB are rejected with a clear message.
+## Available sections
 
-## Optional Supabase sync (designed, not live)
+The V4 interface is organized around the spatial universe. The navigation includes Universe, Search, Memories, Connections, Assistant, Dashboard, and Settings.
 
-`supabase/schema.sql` contains a normalized, owner-scoped Row Level Security
-schema (records, relationships, versions, sources, attachments, import
-candidates, brainstorm sessions/cards/connections, tasks, milestones) ready
-to run in a fresh Supabase project. It is **not** connected to the app: no
-credentials ship with IMSA, and the app works fully without it. Never put a
-service-role key in a browser bundle — anon key + RLS only.
+### 1. Universe
+
+The main workspace is an interactive spatial field containing records and their stored relationships.
+
+- Navigate the scene using orbit, pan, and zoom controls.
+- Select nodes and move the camera to a node.
+- Filter records by type, status, category, and search.
+- Explore keyword-based constellations.
+- Inspect stored relationships between records.
+- Use a list fallback when WebGL is unavailable.
+
+Node shapes and colours distinguish record types. Connections represent saved relationships; they are not decorative lines generated merely to fill the scene.
+
+### 2. Memories
+
+Memories brings together the main knowledge-management tools:
+
+- **Innovation Vault:** Store ideas, technologies, experiments, decisions, research notes, and documents. Original descriptions are preserved separately from edits, with version snapshots and history.
+- **Project Archive:** Keep project objectives, problems, languages, frameworks, hardware, dependencies, architecture, specifications, source links, attachments, outcomes, lessons, and future improvements.
+- **Execution Tracker:** Track lifecycle status, tasks, milestones, progress, next actions, experiments, and project history.
+- **Brainstorming Laboratory:** Create movable cards, branches, clusters, and visual connections on a pan-and-zoom canvas. Save sessions and convert cards or sessions into permanent records.
+- **Idea Collision Engine:** Explore possible combinations of existing concepts. Generated suggestions are labelled as hypotheses and must not be treated as verified findings.
+- **Knowledge Imports:** Review imported material and approve extracted records before they become permanent.
+
+Example project labels may be provided as shortcuts for creating blank entries. They do not represent preloaded project data.
+
+### 3. Connections
+
+Explore relationships among records and projects. The graph engine uses stable node and edge identifiers and stores relationships as application data. Cross-project relationships can identify shared technologies, concepts, and components. Suggested relationships can be inspected, dismissed, or removed.
+
+### 4. Assistant
+
+The Assistant supports two analysis paths:
+
+- **Offline intelligence:** Deterministic retrieval over locally stored records.
+- **Gemini assistance:** Optional AI analysis through the configured server-side endpoint.
+
+Offline intelligence remains available as the core retrieval system. Gemini is not required to use IMSA.
+
+### 5. Dashboard
+
+The Dashboard provides a secondary overview of workspace activity, record distribution, lifecycle status, and next actions. The Universe remains the primary landing experience.
+
+### 6. Settings
+
+Settings includes workspace-related configuration and data-management tools such as backup export and restore, trash management, and other application preferences.
+
+---
+
+## Knowledge import
+
+The Import Centre is designed to import project information and documents in both Offline and Gemini modes. The selected mode determines how analysis is performed; it should not disable the import workflow.
+
+### Supported formats
+
+| Format | Processing behaviour |
+|---|---|
+| TXT | Extracts and classifies text locally in Offline mode. |
+| Markdown | Extracts and classifies text locally in Offline mode. |
+| Pasted conversations | Segments speaker turns where available; otherwise uses document segmentation. |
+| JSON | Maps record-like arrays and objects to import candidates. IMSA backups should be restored through the backup restore workflow. |
+| Images and screenshots | Preserves the source or attachment. No OCR is performed. |
+| PDF | Best-effort extraction of embedded text. Scanned or unsupported PDFs may be marked partial or preserved-only. |
+| DOCX | Reads text from `word/document.xml`. Full formatting, images, and tracked changes are not reconstructed. |
+| ZIP | Lists archive entries and extracts supported text-like files within configured limits. Archive contents are never executed. |
+
+### Import workflow
+
+The import pipeline is designed to preserve source documents and record processing history. Its documented stages include:
+
+1. Upload and validation
+2. Extraction
+3. Analysis
+4. Structured output validation
+5. Candidate and memory saving
+6. Relationship saving
+7. Universe update
+8. Completion
+
+The Import Centre also supports import history, retry, re-import, cancellation, duplicate detection, and pending jobs when Gemini is unavailable.
+
+Imported candidates are reviewed before becoming permanent records. The pipeline can identify likely duplicates and suggest relationships. Source provenance links approved records back to their origin.
+
+### Import limits
+
+- Files larger than **25 MB** are rejected.
+- Image and screenshot data URLs are limited to **3 MB**.
+- PDF extraction is best-effort and does not guarantee complete extraction from scanned documents or unusual encodings.
+- DOCX extraction focuses on document text rather than full document reconstruction.
+- ZIP extraction is constrained by entry-count and size limits and includes path-traversal protection.
+- Imported code and archive contents are not executed.
+
+---
+
+## Offline and Gemini modes
+
+### Offline mode
+
+Offline mode uses local deterministic processing and retrieval. It does not require a Gemini API key or send imported content to Gemini.
+
+The retrieval engine searches stored records and returns answers linked to supporting records. If the available records do not support an answer, the system should communicate that evidence is missing rather than inventing project history.
+
+### Gemini mode
+
+Gemini is an optional provider for assisted document analysis. It is accessed through the server-side Vercel function:
+
+```text
+api/gemini.ts
+```
+
+The V4 import analysis endpoint is:
+
+```text
+POST /api/analyse
+```
+
+The endpoint is expected to return validated structured information, including project objectives, technologies, languages, hardware, components, concepts, requirements, constraints, milestones, decisions, dependencies, entities, and evidence-backed relationships. Unclassified information is preserved rather than silently discarded.
+
+### Gemini configuration
+
+1. Deploy the project to Vercel using the Vite framework preset. The repository includes `vercel.json`.
+2. Open the project in the Vercel dashboard.
+3. Navigate to **Settings → Environment Variables**.
+4. Add the following environment variable:
+
+   ```text
+   GEMINI_API_KEY=your_api_key
+   ```
+
+5. Optionally configure the model:
+
+   ```text
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
+
+6. Redeploy the application so the environment variables are available to the serverless function.
+
+The API key must remain on the server. Do not place it in frontend source code or expose it through a `VITE_` environment variable.
+
+### Local Gemini development
+
+For local development that requires the Vercel serverless functions, create a `.env.local` file:
+
+```text
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Then run:
+
+```bash
+npx vercel dev
+```
+
+Keep `.env.local` out of version control. Plain `npm run dev` serves the frontend with offline intelligence only.
+
+### Usage and token efficiency
+
+According to the supplied implementation notes:
+
+- Browsing, searching, and rendering do not make Gemini calls.
+- New-document analysis is performed once, with cached analysis reused for duplicates and unchanged revisions.
+- Relevant records are retrieved before question answering.
+- Revised documents can be processed using section-level differences, while manual edits are preserved and conflicts are flagged.
+- Usage information may be displayed from API `usageMetadata` when available.
+
+Google's API does not expose an exact remaining free-tier quota through this application. IMSA therefore does not claim to know the user's exact remaining quota.
+
+Gemini Mode may send document content to Google's API. The import flow is intended to disclose this and require consent before analysis. Review Google's current terms and data policies before using sensitive material.
+
+---
+
+## Data, storage, and migration
+
+### Local persistence
+
+IMSA is local-first. Its documented storage uses:
+
+- IndexedDB database: `imsa-v2`
+- IndexedDB object store: `kv`
+- localStorage fallback
+
+Core functionality does not depend on Supabase or Gemini.
+
+### Workspace isolation
+
+A new installation starts with an empty workspace rather than preloaded sample or personal projects. Existing V1–V3 data is migrated into a private workspace named **MUSA**, according to the supplied V4 notes. New workspaces use separate IndexedDB keys and scoped reads and writes.
+
+### Migration and recovery
+
+The V1 migration preserves IDs, descriptions, tags, intensity, dates, record kinds, and links. The original V1 localStorage data is retained as a rollback copy.
+
+State is validated during load and save. Invalid records and relationships can be dropped to prevent application crashes. Corrupt payloads are quarantined under timestamped keys and accompanied by a recovery message.
+
+### Backups and deletion
+
+Settings and Backups supports portable JSON export and restore. The documented backup scope includes records, relationships, preserved sources, import queue, brainstorming sessions, tasks, milestones, and data-URL attachments.
+
+Deleted records are moved to trash first. They can be restored or permanently deleted from Settings.
+
+---
 
 ## Architecture
 
-- `src/lib/v2.ts` — domain model, validation, migration, lifecycle guard,
-  search, intelligence retrieval, backup export/import, collision details.
-- `src/lib/persistence.ts` — IndexedDB/localStorage load/save, V1 migration,
-  corruption quarantine.
-- `src/lib/ingest.ts` — deterministic extraction, duplicate/related
-  detection, TXT/MD/JSON/conversation/image/PDF/DOCX/ZIP handling.
-- `src/lib/adapter.ts` — record → spatial node mapping (shape/colour).
-- `src/lib/keywords.ts`, `layout.ts`, `collision.ts` — V1 clustering,
-  deterministic layout and collision engine, preserved.
-- `src/three/UniverseScene.ts` — all Three.js rendering, isolated from React
-  state behind a small API; shared per-type geometries, proper disposal,
-  pixel-ratio caps for ordinary laptops.
-- `src/components/Sections.tsx` — the nine sections, record form/detail,
-  quick capture.
-- `src/App.tsx` — shell: navigation, global search/capture, spatial section,
-  completion-confirmation modal, toasts.
-- `ARCHITECTURE.md` — implementation and migration plan.
-- `supabase/schema.sql` — optional future sync schema.
+The following files and modules are identified in the supplied project documentation:
 
-## Tested / not tested
+| Path | Responsibility |
+|---|---|
+| `src/lib/v2.ts` | Domain model, validation, migration, lifecycle rules, search, retrieval, backup operations, and collision details |
+| `src/lib/persistence.ts` | IndexedDB/localStorage persistence, V1 migration, and corruption quarantine |
+| `src/lib/ingest.ts` | Local extraction and handling for TXT, Markdown, JSON, conversations, images, PDF, DOCX, and ZIP |
+| `src/lib/adapter.ts` | Maps records to spatial node representations |
+| `src/lib/keywords.ts` | Keyword processing and clustering support |
+| `src/lib/layout.ts` | Deterministic spatial layout |
+| `src/lib/collision.ts` | Idea collision logic |
+| `src/three/UniverseScene.ts` | Three.js scene rendering, isolated from React state through a small API |
+| `src/components/Sections.tsx` | Application sections, record forms/details, and quick capture |
+| `src/App.tsx` | Application shell, navigation, global search/capture, confirmation modal, and notifications |
+| `src/lib/ai/provider.ts` | Modular AI provider integration |
+| `api/gemini.ts` | Server-side Gemini function |
+| `supabase/schema.sql` | Planned Supabase database schema |
+| `ARCHITECTURE.md` | Additional implementation and migration documentation |
+| `DESIGN.md` | Design tokens and design-system documentation |
 
-Tested for V2.0.0: 59 unit tests (migration, validation, lifecycle guard,
-backup round-trip, intelligence/no-evidence, search ranking, ingestion
-extraction/dedup, PDF/DOCX/ZIP/image handling, clustering, collisions,
-storage), ESLint, TypeScript typecheck, production build, and a 20-check
-headless-Chrome E2E against the production build covering all nine sections,
-quick capture, vault/project create, import approval, brainstorm conversion,
-intelligence answers, kanban completion confirmation, spatial canvas +
-filtering, IndexedDB persistence, mobile viewport and console errors.
+The Three.js scene uses shared per-type geometries, disposes of resources appropriately, and caps pixel ratio for ordinary laptop hardware, according to the supplied implementation notes.
 
-Not tested: real-device touch/feel and GPU performance on your hardware,
-live Supabase (schema only), and extraction quality on arbitrary real-world
-PDF/DOCX/ZIP files beyond the synthetic fixtures in the test suite.
+---
 
-## V3 — Universe-first redesign (2026-12-29)
+## Testing and quality checks
 
-Figma design: https://www.figma.com/design/JzgYGVnLV7HhGJupm7tL9f
-(design system, Universe, Memories, Assistant, Dashboard, mobile frames;
-tokens mirrored in `DESIGN.md`).
+Run the project's quality checks with:
 
-- **Landing is the Universe**: full-screen spatial memory field, minimal
-  64px icon rail (bottom bar on mobile): Universe · Search · Memories ·
-  Connections · Assistant · Dashboard · Settings.
-- **Memories** folds in Vault, Projects, Tracker, Lab (brainstorming +
-  collision) and Imports as sub-views. Dashboard is a quiet secondary
-  summary. Trash/backup remain in Settings. No V2 feature was removed;
-  IndexedDB persistence, V1 migration, version history and provenance
-  are unchanged.
-- **Assistant** adds Google Gemini as a modular provider
-  (`src/lib/ai/provider.ts`) beside the deterministic offline engine,
-  which remains the source of truth and the fallback.
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
-### Gemini setup (server-side only)
+| Command | Purpose |
+|---|---|
+| `npm test` | Runs Vitest unit tests |
+| `npm run lint` | Runs ESLint |
+| `npm run typecheck` | Runs TypeScript with `tsc --noEmit` |
+| `npm run build` | Type-checks and creates the production build |
 
-Gemini runs through the Vercel serverless function `api/gemini.ts`.
-The API key is **never** in frontend code or the built bundle.
+### Reported V2.0.0 verification
 
-1. Deploy to Vercel (framework preset: Vite; `vercel.json` is included).
-2. In Vercel → Project → Settings → Environment Variables, add
-   `GEMINI_API_KEY` (from Google AI Studio). Optionally set
-   `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
-3. Redeploy. Without the key, the Assistant states Gemini is not
-   configured and answers with offline intelligence — nothing is faked.
+The supplied documentation reports:
 
-Local full-stack dev: `npx vercel dev` with `GEMINI_API_KEY` in
-`.env.local` (never commit it). Plain `npm run dev` serves the app with
-the offline engine only.
+- 59 unit tests covering migration, validation, lifecycle rules, backup round-trips, retrieval, search ranking, ingestion, deduplication, supported file handling, clustering, collisions, and storage.
+- ESLint, TypeScript type checking, and production build checks.
+- A 20-check headless Chrome end-to-end run against the production build, covering all nine V2 sections, quick capture, record creation, import approval, brainstorming conversion, intelligence answers, completion confirmation, spatial filtering, IndexedDB persistence, mobile viewport, and console errors.
 
-## V4 — your universe, from your projects (4.1.0)
+### Not covered by those reported tests
 
-Live: https://imsa-five.vercel.app · Figma: https://www.figma.com/design/JzgYGVnLV7HhGJupm7tL9f (V4 page)
+The supplied notes state that the following were not tested:
 
-- **Empty first launch.** No sample or personal projects are preloaded. A new
-  profile starts with "Your universe begins here." Existing V1–V3 data migrates
-  intact into a private workspace named **MUSA**; new workspaces start empty
-  and are fully isolated (separate IndexedDB keys, scoped reads/writes).
-- **Universal import + Import Centre (4.1.0).** Import works identically in
-  BOTH modes — Offline Mode analyses locally, Gemini Mode analyses via the
-  Gemini API; mode never gates importing. The permanent **Import Centre**
-  nav section holds import (drag-drop/multi-file/Start Import), import
-  history (date/mode/status/errors, delete, re-import, retry) and imported
-  projects (open/update/reanalyse/delete). Duplicate management is by
-  content hash + project existence: identical ACTIVE content prompts
-  update-vs-separate; content whose project was deleted always re-imports
-  fresh. File inputs reset after every selection. Originals are preserved as source
-  documents; the pipeline persists every stage
-  (uploaded → validated → extracted → analysing → structured → validated-data →
-  memories-saved → relationships-saved → universe-updated → completed),
-  supports cancellation, duplicate detection by SHA-256 content hash, cached
-  analysis, revised-version diffs (only changed sections re-analysed, manual
-  edits preserved, conflicts flagged), and pending/resume when Gemini is
-  unavailable — an upload is never lost.
-- **Gemini understanding, with consent.** `POST /api/analyse` (server-side,
-  `GEMINI_API_KEY` only in the deployment environment, model configurable via
-  `GEMINI_MODEL`, default `gemini-3.5-flash-lite`) returns strictly validated
-  structured JSON: objectives, technologies, languages, hardware, components,
-  concepts, requirements, constraints, milestones, decisions, dependencies,
-  people/entities, relationships with evidence + confidence, and unclassified
-  leftovers preserved. The import dialog discloses free-tier data use and
-  consent is required in Gemini Mode; Offline Mode never leaves the browser.
-  Gemini failure preserves the file for retry — never a silent offline switch.
-- **Graph engine.** Independent of Gemini (`src/lib/v4/graph.ts`): stable node/
-  edge IDs, central project node per cluster, evidence-based edges,
-  cross-project shared-technology/concept/component edges (confidence ≥ 0.6,
-  inspect/dismiss/remove), persisted per workspace and rebuilt from saved
-  records — never regenerated by AI on open.
-- **Token optimisation.** Browsing/search/rendering make zero Gemini calls.
-  Analysis runs once per new document; duplicates and unchanged revisions
-  reuse cache; Q&A retrieves only relevant records first. Settings shows
-  request/token usage (from API `usageMetadata` when provided), import
-  history and pending jobs. No exact remaining Google quota is claimed —
-  the API does not expose one.
-- **Database.** Local multi-workspace isolation is what runs today.
-  `supabase/schema.sql` contains the full V4 Postgres schema (workspaces,
-  members, projects, source_documents, memories, nodes, edges, import_jobs,
-  processing_history, ai_usage) with Row Level Security ownership policies —
-  designed and reviewed, **not run live** (no Supabase credentials available).
+- Real-device touch interaction and GPU performance on the user's hardware.
+- A live Supabase integration.
+- Extraction quality across arbitrary real-world PDF, DOCX, and ZIP files beyond the synthetic test fixtures.
 
-Run with Gemini locally: `npx vercel dev` with `GEMINI_API_KEY` in `.env.local`
-(never commit it). Without it, everything works offline.
+These test results are historical V2.0.0 results; do not interpret them as a claim that every V4 feature has independently passed the same test suite.
+
+---
+
+## Deployment
+
+The documented production deployment target is Vercel.
+
+1. Push the project to a Git repository.
+2. Import the repository into Vercel.
+3. Select the Vite framework preset.
+4. Configure `GEMINI_API_KEY` and, optionally, `GEMINI_MODEL` if Gemini functionality is required.
+5. Deploy the application.
+
+Without a Gemini key, the application is intended to remain usable through its offline intelligence engine.
+
+### Live application
+
+[Open IMSA](https://imsa-five.vercel.app/)
+
+### Design reference
+
+[Figma — IMSA design](https://www.figma.com/design/JzgYGVnLV7HhGJupm7tL9f)
+
+---
+
+## Security and privacy
+
+- Keep Gemini credentials in server-side environment variables.
+- Never commit `.env.local` or API credentials.
+- Do not place a Supabase service-role key in browser code. If Supabase is connected in the future, use an appropriate client key with Row Level Security enabled.
+- Imported ZIP and code contents are treated as data and are not executed.
+- ZIP extraction includes path-traversal protection and configured size/entry limits.
+- Gemini analysis can transmit document content to Google's API. Use the consent flow and avoid submitting sensitive information unless you have reviewed the applicable policies.
+- Local-first storage means workspace data is held in the browser's local storage environment. Browser profile access, device access, and local data loss remain relevant security and availability considerations.
+
+---
+
+## Known limitations
+
+1. **No live Supabase sync:** The SQL schema is provided, but the application is not currently connected to a Supabase project.
+2. **No OCR:** Images, screenshots, and scanned PDFs are not converted into text by OCR.
+3. **Best-effort document extraction:** PDF, DOCX, and ZIP extraction has format and size limitations.
+4. **Gemini requires configuration:** AI-assisted analysis is unavailable until the server-side environment variable is configured and deployed.
+5. **Browser-local persistence:** Local data is not automatically synchronized between devices.
+6. **Hardware performance varies:** Real-world touch and GPU performance depends on the device and browser.
+
+---
+
+## Roadmap and implementation status
+
+This section separates implemented functionality from infrastructure that is only prepared for future use.
+
+| Area | Status described by the project |
+|---|---|
+| Local records and workspaces | Implemented |
+| Offline retrieval and search | Implemented |
+| Spatial universe and stored graph relationships | Implemented |
+| Import Centre and supported file extraction | Implemented, subject to documented format limits |
+| Gemini server-side analysis | Available when configured |
+| Portable JSON backups | Implemented |
+| V1–V3 migration | Implemented as documented |
+| Supabase schema and RLS design | Prepared; not connected or run live |
+| Cross-device cloud synchronization | Not currently available through Supabase |
+
+Potential future work should build on the existing local-first data model without making cloud or AI services mandatory for core functionality.
+
+---
+
+## Contributing
+
+Contributions, bug reports, and technical suggestions are welcome.
+
+Before submitting a change:
+
+1. Review the existing architecture and conventions.
+2. Keep the offline experience functional.
+3. Preserve source provenance and record history when changing import or editing flows.
+4. Validate user-provided data and handle failures explicitly.
+5. Avoid exposing API keys or other secrets in frontend code.
+6. Run the test, lint, type-check, and build commands.
+7. Document new limitations and configuration requirements.
+
+For substantial changes, describe the problem, proposed solution, trade-offs, and how the change was tested.
+
+---
+
+## License
+
+No license information was included in the supplied project material. Add a `LICENSE` file and update this section before presenting the repository as open source. Until then, do not assume that the code is available for unrestricted reuse.
+
+---
+
+**IMSA — Iron Memory Spatial Agent**  
+*Remember Everything. Connect Anything. Invent Beyond.*

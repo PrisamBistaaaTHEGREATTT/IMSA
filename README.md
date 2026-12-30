@@ -2,11 +2,15 @@
 
 **Remember Everything. Connect Anything. Invent Beyond.**
 
+[![CI](https://github.com/PrisamBistaaaTHEGREATTT/IMSA/actions/workflows/ci.yml/badge.svg)](https://github.com/PrisamBistaaaTHEGREATTT/IMSA/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/Live-imsa--five.vercel.app-blue)](https://imsa-five.vercel.app/)
+
 IMSA is a local-first innovation workspace for capturing ideas, organizing projects, importing knowledge, exploring connections, and tracking execution. Its spatial universe represents stored records as nodes and their saved relationships as connections.
 
 The application is designed to work offline. Its deterministic retrieval engine remains the source of truth, while Google Gemini can optionally provide assisted analysis through a server-side API.
 
-> **Project status:** The README describes the V4 (4.1.0) feature set supplied with this project. Supabase synchronization is designed but is not currently connected to the application.
+> **Project status:** This README describes the V4 (4.1.0) feature set. Supabase synchronization is designed but is not currently connected to the application.
 
 ---
 
@@ -45,7 +49,7 @@ The application is designed to work offline. Its deterministic retrieval engine 
 
 ## Technology stack
 
-The supplied project documentation identifies the following technologies:
+IMSA is built with:
 
 | Technology | Role |
 |---|---|
@@ -276,7 +280,7 @@ Keep `.env.local` out of version control. Plain `npm run dev` serves the fronten
 
 ### Usage and token efficiency
 
-According to the supplied implementation notes:
+By design:
 
 - Browsing, searching, and rendering do not make Gemini calls.
 - New-document analysis is performed once, with cached analysis reused for duplicates and unchanged revisions.
@@ -304,7 +308,7 @@ Core functionality does not depend on Supabase or Gemini.
 
 ### Workspace isolation
 
-A new installation starts with an empty workspace rather than preloaded sample or personal projects. Existing V1–V3 data is migrated into a private workspace named **MUSA**, according to the supplied V4 notes. New workspaces use separate IndexedDB keys and scoped reads and writes.
+A new installation starts with an empty workspace rather than preloaded sample or personal projects. Existing V1–V3 data is migrated into a private workspace named **MUSA**. New workspaces use separate IndexedDB keys and scoped reads and writes.
 
 ### Migration and recovery
 
@@ -322,7 +326,7 @@ Deleted records are moved to trash first. They can be restored or permanently de
 
 ## Architecture
 
-The following files and modules are identified in the supplied project documentation:
+Key files and modules:
 
 | Path | Responsibility |
 |---|---|
@@ -335,14 +339,19 @@ The following files and modules are identified in the supplied project documenta
 | `src/lib/collision.ts` | Idea collision logic |
 | `src/three/UniverseScene.ts` | Three.js scene rendering, isolated from React state through a small API |
 | `src/components/Sections.tsx` | Application sections, record forms/details, and quick capture |
+| `src/components/V4.tsx` | V4 universe-first shell, Import Centre, and workspace UI |
+| `src/lib/v4/` | V4 import pipeline, analysis validation, graph, projects, workspaces, and usage tracking |
+| `src/lib/nav.ts` | Navigation model for the universe-first interface |
+| `src/lib/mode.ts` | Offline/Gemini mode state and consent handling |
 | `src/App.tsx` | Application shell, navigation, global search/capture, confirmation modal, and notifications |
 | `src/lib/ai/provider.ts` | Modular AI provider integration |
 | `api/gemini.ts` | Server-side Gemini function |
+| `api/analyse.ts` | Server-side document-analysis endpoint (`POST /api/analyse`) |
 | `supabase/schema.sql` | Planned Supabase database schema |
 | `ARCHITECTURE.md` | Additional implementation and migration documentation |
 | `DESIGN.md` | Design tokens and design-system documentation |
 
-The Three.js scene uses shared per-type geometries, disposes of resources appropriately, and caps pixel ratio for ordinary laptop hardware, according to the supplied implementation notes.
+The Three.js scene uses shared per-type geometries, disposes of resources appropriately, and caps pixel ratio for ordinary laptop hardware.
 
 ---
 
@@ -364,23 +373,31 @@ npm run build
 | `npm run typecheck` | Runs TypeScript with `tsc --noEmit` |
 | `npm run build` | Type-checks and creates the production build |
 
-### Reported V2.0.0 verification
+### Current verification (4.1.0)
 
-The supplied documentation reports:
+CI runs lint, typecheck, tests, and the production build on every push and
+pull request. At the 4.1.0 release:
 
-- 59 unit tests covering migration, validation, lifecycle rules, backup round-trips, retrieval, search ranking, ingestion, deduplication, supported file handling, clustering, collisions, and storage.
-- ESLint, TypeScript type checking, and production build checks.
-- A 20-check headless Chrome end-to-end run against the production build, covering all nine V2 sections, quick capture, record creation, import approval, brainstorming conversion, intelligence answers, completion confirmation, spatial filtering, IndexedDB persistence, mobile viewport, and console errors.
+- 122 unit tests across 8 test files, covering migration, validation,
+  lifecycle rules, backup round-trips, retrieval, search ranking, ingestion,
+  deduplication, supported file handling, clustering, collisions, storage,
+  mode handling, and the V4 import/analysis pipeline.
+- ESLint (covering `src/` and `api/`), TypeScript type checking, and the
+  production build all pass.
+- A 21-check headless Chrome end-to-end run against the production build.
+  End-to-end Gemini analysis was mocked in that run; the real
+  `/api/analyse` and `/api/gemini` endpoints were verified live separately.
 
 ### Not covered by those reported tests
 
-The supplied notes state that the following were not tested:
+The following have not been tested:
 
 - Real-device touch interaction and GPU performance on the user's hardware.
 - A live Supabase integration.
 - Extraction quality across arbitrary real-world PDF, DOCX, and ZIP files beyond the synthetic test fixtures.
 
-These test results are historical V2.0.0 results; do not interpret them as a claim that every V4 feature has independently passed the same test suite.
+Real-device GPU/touch behaviour and the exact import → delete → re-import
+flow in a personal browser profile remain to be confirmed on user hardware.
 
 ---
 

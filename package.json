@@ -29,7 +29,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
-    "lint": "eslint src",
+    "lint": "eslint src api",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -37,5 +37,8 @@
   },
   "type": "module",
   "version": "4.1.0",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
 }

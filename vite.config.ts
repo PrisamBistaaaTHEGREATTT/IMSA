@@ -8,9 +8,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          react: ['react', 'react-dom'],
+        manualChunks: (id: string) => {
+          if (id.includes('node_modules/three/')) return 'three';
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'react';
+          return undefined;
         },
       },
     },

@@ -10,7 +10,7 @@
   },
   "description": "IMSA \u2014 Iron Memory Spatial Agent: Universe-first local-first spatial memory, with optional server-side Gemini intelligence.",
   "devDependencies": {
-    "@eslint/js": "^9.17.0",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
